@@ -312,7 +312,7 @@ window.PB_PANELS = (function () {
     let flags = "";
     if (locked) flags += '<span class="flag f-red">LOCKED</span>';
     if (tr.hostile) flags += '<span class="flag f-red">HOSTILE</span>';
-    if (tr.authorized) flags += '<span class="flag f-grn">AUTH</span>';
+    if (tr.authorized) flags += '<span class="flag f-green">AUTH</span>';
     if (tr.engaging) flags += '<span class="flag f-amb">ENGAGING</span>';
     if (tr.evading) flags += '<span class="flag f-amb">EVADING</span>';
     if (tr.jammed) flags += '<span class="flag f-ylw">JAMMED</span>';
@@ -520,7 +520,7 @@ window.PB_PANELS = (function () {
     const busy = (S.channels || []).filter(Boolean).length;
     let h = '<div class="mi-grid">';
     h += '<div class="mi-row mi-wide">拦截 <b>' + S.stats.killed + " / " + S.stats.threatTotal +
-      "</b> · 误击 <b class=\"" + (S.stats.friendlyFire ? "c-red" : "") + '\">' + S.stats.friendlyFire + "</b></div>";
+      "</b> · 误击 <b class=\"" + (S.stats.friendlyFire ? "c-red" : "") + '">' + S.stats.friendlyFire + "</b></div>";
     h += '<div class="mi-row">资产 <b>' + S.assetLives + "</b></div>";
     h += '<div class="mi-row">通道 <b>' + busy + " / 4</b></div>";
     h += '<div class="mi-row">PAC-2 <b>' + a2 + "</b></div>";
