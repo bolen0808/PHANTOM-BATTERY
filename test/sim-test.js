@@ -55,7 +55,7 @@ for (let i = 0; i < 9000; i++) {
   if (m && S.t - logged > 5) {
     logged = S.t;
     const tg = S.targets.find(t => t.id === m.tgtId);
-    if (tg) console.log("  T+" + S.t.toFixed(0) + " mT=" + m.t.toFixed(1) + " v=" + m.v.toFixed(0) + " m=(" + (m.x/1000).toFixed(1) + "," + (m.y/1000).toFixed(1) + "," + m.alt.toFixed(0) + ") tg=(" + (tg.x/1000).toFixed(1) + "," + (tg.y/1000).toFixed(1) + "," + tg.alt.toFixed(0) + ") d=" + Math.hypot(m.x-tg.x,m.y-tg.y).toFixed(2) + "km miss=" + m.missMin.toFixed(0));
+    if (tg) console.log("  T+" + S.t.toFixed(0) + " mT=" + m.t.toFixed(1) + " v=" + m.v.toFixed(0) + " m=(" + (m.x/1000).toFixed(1) + "," + (m.y/1000).toFixed(1) + "," + m.alt.toFixed(0) + ") tg=(" + (tg.x/1000).toFixed(1) + "," + (tg.y/1000).toFixed(1) + "," + tg.alt.toFixed(0) + ") d=" + (Math.hypot(m.x-tg.x,m.y-tg.y)/1000).toFixed(2) + "km miss=" + m.missMin.toFixed(0));
   }
 }
 const S2 = E.S();
