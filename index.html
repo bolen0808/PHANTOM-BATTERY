@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="green">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PHANTOM BATTERY · 爱国者防空系统模拟</title>
+<link rel="stylesheet" href="css/style.css?v=2.3.1">
+</head>
+<body>
+<div id="app">
+  <div id="stage">
+
+    <!-- ================= 主菜单 ================= -->
+    <div id="scr-menu" class="screen">
+      <div class="menu-scan"></div>
+      <div class="menu-grid"></div>
+      <div class="menu-inner">
+        <div class="menu-crest">
+          <div class="crest-ring"></div>
+          <div class="crest-core">PB</div>
+        </div>
+        <h1 class="menu-title">PHANTOM BATTERY</h1>
+        <div class="menu-sub">爱国者防空系统模拟 · MIM-104 PATRIOT SAM SIMULATOR</div>
+        <div class="menu-ver">第一期 · ECS 操作员训练与作战模拟 · GDD v1.0 · TACTICAL UI 2.3</div>
+        <div class="menu-btns">
+          <button class="btn btn-lg" id="btn-continue">开始训练</button>
+          <button class="btn btn-lg" id="btn-levels">关卡选择</button>
+          <button class="btn btn-lg" id="btn-settings">设置</button>
+        </div>
+        <div class="menu-status"><span class="dot g"></span>SYSTEM READY · AN/MPQ-65 · LINK 16</div>
+        <div class="menu-foot">AN/MPQ-65 · AN/MSQ-104 · M901 LAUNCHER — 全流程手动操作模拟</div>
+      </div>
+    </div>
+
+    <!-- ================= 关卡选择 ================= -->
+    <div id="scr-levels" class="screen hidden">
+      <div class="panel-head">
+        <span class="ph-title">关卡选择 · OPERATION ORDER</span>
+        <span class="ph-sub" id="lv-sub">10 个想定</span>
+        <button class="btn btn-sm btn-back" data-back="menu">返回</button>
+      </div>
+      <div id="lv-grid"></div>
+    </div>
+
+    <!-- ================= 任务简报 ================= -->
+    <div id="scr-brief" class="screen hidden">
+      <div class="brief-wrap">
+        <div class="brief-head">
+          <span id="bf-tag" class="bf-tag">T1</span>
+          <span id="bf-name" class="bf-name">单机拦截</span>
+          <span id="bf-type" class="bf-type">训练</span>
+          <span class="bf-rule">ROE / WEAPONS TIGHT</span>
+        </div>
+        <div class="brief-cols">
+          <div class="brief-box">
+            <h4>任务背景 / SITUATION</h4>
+            <div id="bf-story" class="brief-txt"></div>
+            <h4>威胁提示 / THREAT</h4>
+            <div id="bf-threat" class="brief-txt"></div>
+          </div>
+          <div class="brief-box">
+            <h4>任务目标 / MISSION</h4>
+            <ul id="bf-goals"></ul>
+            <h4>初始态势 / BATTERY</h4>
+            <div id="bf-situ" class="brief-txt"></div>
+          </div>
+        </div>
+        <div id="bf-ammo" class="brief-ammo"></div>
+        <div class="brief-btns">
+          <button class="btn" id="bf-back">返回</button>
+          <button class="btn btn-lg" id="bf-start">进入战位 ▸</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= 战斗 ================= -->
+    <div id="scr-battle" class="screen hidden">
+      <div id="bt-top">
+        <div class="bt-brand">
+          <span class="bt-brand-mark">PB</span>
+          <span class="bt-brand-txt"><b>PHANTOM BATTERY</b><small>MIM-104 PATRIOT · ECS</small></span>
+        </div>
+        <div class="bt-top-sep"></div>
+        <span id="bt-level" class="bt-chip">—</span>
+        <span id="bt-mode" class="bt-chip mode">PREP</span>
+        <span id="bt-clock" class="bt-clock">T+00:00</span>
+        <span id="bt-tot" class="bt-sub">TOT --:--</span>
+        <span class="bt-spacer"></span>
+        <span id="bt-roe" class="bt-roe">ROE HOLD FIRE</span>
+        <span id="bt-speed-btns" class="bt-speed">
+          <button class="spd" data-s="1">1×</button>
+          <button class="spd" data-s="2">2×</button>
+          <button class="spd" data-s="4">4×</button>
+          <button class="spd" id="bt-pause">暂停</button>
+        </span>
+        <button class="btn btn-sm" id="bt-help" title="快捷键">?</button>
+        <button class="btn btn-sm btn-danger" id="bt-abort">撤离</button>
+      </div>
+
+      <div id="bt-main">
+        <div class="bt-pane">
+          <div class="scope-frame">
+            <div class="scope-head">
+              <span><b>AN/MPQ-65</b> · SEARCH RADAR</span>
+              <span id="sp-mode">PPI · 100 km</span>
+            </div>
+            <canvas id="cv-search" width="1120" height="1120"></canvas>
+            <div class="scope-foot">
+              <span id="sp-foot-l">MODE 3D SEARCH</span>
+              <span id="sp-foot-r">SCAN 360° · 1.6 s</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="bt-mid">
+          <div class="pnl" id="pnl-prep">
+            <div class="pnl-h"><span>战备检查 · PREP</span><span class="pnl-r" id="prep-state">STANDBY</span></div>
+            <div id="prep-body" class="pnl-b"></div>
+            <div class="pnl-btns">
+              <button id="hb-bit">雷达系统自检 BIT</button>
+            </div>
+            <button id="bt-start-mission" class="engage-btn" disabled>开始任务 ▸</button>
+          </div>
+
+          <div class="pnl hidden" id="pnl-tracks">
+            <div class="pnl-h"><span>航迹列表 · TRACK TABLE</span><span class="pnl-r" id="trk-count">0 TRACKS</span></div>
+            <div id="trk-table" class="trk-table"></div>
+          </div>
+
+          <div class="pnl" id="pnl-hook">
+            <div class="pnl-h"><span>目标数据 · HOOKED</span><span class="pnl-r" id="hook-ch">NO HOOK</span></div>
+            <div id="hook-body" class="pnl-b">（未选择航迹）<br>在左侧搜索雷达或航迹表中选择目标</div>
+            <div class="pnl-btns" id="hook-btns">
+              <button id="hb-classify">平台分类</button>
+              <button id="hb-iff">IFF 询问</button>
+              <button id="hb-lock">锁定目标</button>
+              <button id="hb-clutter">杂波抑制</button>
+              <button id="hb-hostile">标注敌对</button>
+              <button id="hb-auth">请示授权</button>
+              <button id="hb-burn">烧穿跟踪</button>
+            </div>
+          </div>
+
+          <div class="pnl" id="pnl-weap">
+            <div class="pnl-h"><span>武器控制 · WEAPONS</span><span class="pnl-r" id="ws-total">—</span></div>
+            <div id="ls-list"></div>
+            <div class="ammo-pick" id="ammo-pick">
+              <span class="ammo-label">LOADOUT</span>
+              <button id="pk-pac2" class="pk on">PAC-2 GEM-T</button>
+              <button id="pk-pac3" class="pk">PAC-3 CRI</button>
+            </div>
+            <div id="fc-channels" class="channels"></div>
+            <div id="support-bar" class="support-bar">
+              <span class="support-label">SUPPORT</span>
+              <button id="sup-f16" class="sup-btn" data-support="f16" title="连续击杀 2 个目标解锁"><b>F-16 CAP</b><i>0/2</i></button>
+              <button id="sup-iron" class="sup-btn" data-support="iron" title="连续击杀 4 个目标解锁"><b>IRON DOME</b><i>0/4</i></button>
+              <button id="sup-awacs" class="sup-btn" data-support="awacs" title="连续击杀 6 个目标解锁"><b>AWACS C2</b><i>0/6</i></button>
+            </div>
+            <div class="pnl-btns engage-row">
+              <button id="hb-engage">ENGAGE · 发射</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="bt-pane">
+          <div class="scope-frame">
+            <div class="scope-head">
+              <span><b>AN/MPQ-65</b> · FIRE CONTROL</span>
+              <div id="fc-tabs" class="fc-tabs">
+                <button data-fc="bs" class="on">B-SCOPE</button>
+                <button data-fc="tws">TWS</button>
+                <button data-fc="rhi">RHI</button>
+                <button data-fc="as">A-SCOPE</button>
+                <button data-fc="arr">ARRAY</button>
+              </div>
+            </div>
+            <canvas id="cv-fire" width="1120" height="1120"></canvas>
+            <div class="scope-foot" id="fc-status">
+              <span>NO DESIGNATED TRACK</span>
+              <span>FCR STANDBY</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="bt-bottom">
+        <div id="tut-bar" class="hidden">
+          <span class="tut-tag">教程</span>
+          <span id="tut-step" class="tut-step"></span>
+          <span id="tut-text"></span>
+        </div>
+        <div class="bt-bot-row">
+          <div id="iron-box" class="bt-bot-box hidden">
+            <div class="iron-head">
+              <span><b>IRON DOME</b> · EL/M-2084</span>
+              <span id="iron-mode" class="iron-mode">STANDBY</span>
+            </div>
+            <canvas id="cv-iron" width="320" height="320"></canvas>
+            <div class="iron-foot">
+              <span id="iron-rounds">TAMIR ×2/8</span>
+              <button class="btn btn-xs" id="iron-close" title="铁穹雷达开关（J）">关闭</button>
+            </div>
+          </div>
+          <div id="sys-lights" class="bt-bot-box"></div>
+          <div id="event-log" class="bt-bot-box"></div>
+          <div id="mission-info" class="bt-bot-box"></div>
+        </div>
+      </div>
+
+      <div id="banner" class="hidden"></div>
+    </div>
+
+    <!-- ================= 结算 ================= -->
+    <div id="scr-debrief" class="screen hidden">
+      <div class="debrief-wrap">
+        <div id="db-title">任务完成</div>
+        <div id="db-grade">S</div>
+        <div id="db-stats"></div>
+        <div id="db-notes"></div>
+        <div class="debrief-btns">
+          <button class="btn" id="db-retry">重试本关</button>
+          <button class="btn btn-lg" id="db-next">下一关 ▸</button>
+          <button class="btn" id="db-menu">关卡选择</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= 设置 ================= -->
+    <div id="scr-settings" class="screen hidden">
+      <div class="panel-head">
+        <span class="ph-title">系统设置 · SYSTEM CONFIGURATION</span>
+        <span class="ph-sub">所有选项自动保存</span>
+        <button class="btn btn-sm btn-back" data-back="menu">返回</button>
+      </div>
+      <div class="settings-body">
+        <div class="set-grid">
+          <section class="set-box">
+            <div class="set-box-h">显示 / DISPLAY</div>
+            <label class="set-row"><span>界面主题</span>
+              <select id="set-theme">
+                <option value="green">GREEN PHOSPHOR</option>
+                <option value="amber">AMBER CRT</option>
+                <option value="ice">ICE BLUE</option>
+                <option value="tactical">TACTICAL C2 / DIGITAL</option>
+              </select>
+            </label>
+            <label class="set-row"><span>距离单位</span>
+              <select id="set-units">
+                <option value="km">KILOMETERS</option>
+                <option value="nm">NAUTICAL MILES</option>
+              </select>
+            </label>
+            <label class="set-row"><span>搜索雷达量程</span>
+              <select id="set-scope">
+                <option value="100">100 km</option>
+                <option value="75">75 km</option>
+                <option value="50">50 km</option>
+              </select>
+            </label>
+            <label class="set-row"><span>显示网格 / 量程环</span><input type="checkbox" id="set-grid" class="tgl"></label>
+            <label class="set-row"><span>扫描余晖 / 扫描线</span><input type="checkbox" id="set-scan" class="tgl"></label>
+            <label class="set-row"><span>航迹历史尾迹</span><input type="checkbox" id="set-trail" class="tgl"></label>
+            <label class="set-row"><span>干扰噪声抖动</span><input type="checkbox" id="set-noise" class="tgl"></label>
+            <label class="set-row"><span>杂波强度（开机即有）</span>
+              <select id="set-clutter">
+                <option value="LOW">低 · 少量杂波</option>
+                <option value="STD">标准 · 常规杂波</option>
+                <option value="HIGH">强 · 密集杂波</option>
+              </select>
+            </label>
+            <label class="set-row"><span>铁穹雷达界面（左下方）</span><input type="checkbox" id="set-ironradar" class="tgl"></label>
+          </section>
+
+          <section class="set-box">
+            <div class="set-box-h">雷达 / 火控 · RADAR &amp; FCR</div>
+            <label class="set-row"><span>默认火控视图</span>
+              <select id="set-fc">
+                <option value="bs">B-SCOPE</option>
+                <option value="tws">TWS · 边扫边跟</option>
+                <option value="rhi">RHI</option>
+                <option value="as">A-SCOPE</option>
+                <option value="arr">ARRAY / BEAM MAP</option>
+              </select>
+            </label>
+            <label class="set-row"><span>默认弹种</span>
+              <select id="set-ammo">
+                <option value="AUTO">AUTO</option>
+                <option value="PAC2">PAC-2 GEM-T</option>
+                <option value="PAC3">PAC-3 CRI</option>
+              </select>
+            </label>
+            <label class="set-row"><span>PAC-3 齐射间隔</span>
+              <select id="set-ripple">
+                <option value="3">3.0 s</option>
+                <option value="4.2">4.2 s（标准）</option>
+                <option value="5">5.0 s</option>
+              </select>
+            </label>
+            <label class="set-row"><span>最小发射距离</span>
+              <select id="set-minrange">
+                <option value="3000">3 km</option>
+                <option value="6000">6 km</option>
+                <option value="10000">10 km</option>
+              </select>
+            </label>
+            <label class="set-row"><span>ECCM 模式</span>
+              <select id="set-ecm">
+                <option value="NORMAL">NORMAL</option>
+                <option value="AGILE">FREQ AGILE</option>
+                <option value="BURN">HIGH-POWER BURN</option>
+              </select>
+            </label>
+          </section>
+
+          <section class="set-box">
+            <div class="set-box-h">音频 / AUDIO</div>
+            <label class="set-row"><span>主音量</span><input type="range" id="set-vol" min="0" max="100" step="1" value="60"></label>
+            <label class="set-row"><span>雷达底噪</span><input type="checkbox" id="set-hum" class="tgl"></label>
+            <label class="set-row"><span>告警音</span><input type="checkbox" id="set-alarms" class="tgl"></label>
+            <div class="set-note">Web Audio 合成音效，无外部音频文件。告警音包括 TBM 预警、阵地被袭与任务失败提示。</div>
+          </section>
+
+          <section class="set-box">
+            <div class="set-box-h">玩法 / GAMEPLAY</div>
+            <label class="set-row"><span>默认仿真速度</span>
+              <select id="set-speed">
+                <option value="1">1×</option>
+                <option value="2">2×</option>
+                <option value="4">4×</option>
+              </select>
+            </label>
+            <label class="set-row"><span>窗口失焦自动暂停</span><input type="checkbox" id="set-blur" class="tgl"></label>
+            <label class="set-row"><span>撤离前确认</span><input type="checkbox" id="set-confirm" class="tgl"></label>
+            <label class="set-row"><span>ENGAGE 二次确认</span><input type="checkbox" id="set-engage" class="tgl"></label>
+            <div class="set-actions">
+              <button class="btn btn-sm" id="set-reset">清除关卡存档</button>
+              <button class="btn btn-sm" id="set-reset-options">恢复默认设置</button>
+            </div>
+            <div class="set-note">数据说明：本作所有武器性能与作战流程均取自公开资料并做游戏化平衡，仅供娱乐与科普，不含任何涉密信息。</div>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= 浮层 ================= -->
+    <div id="help-overlay" class="overlay hidden">
+      <div class="help-box">
+        <div class="help-head"><span>操作指令 · QUICK REFERENCE</span><button class="btn btn-sm" id="help-close">关闭</button></div>
+        <div class="help-grid">
+          <div><b>SPACE</b><span>暂停 / 继续</span></div>
+          <div><b>1 / 2 / 4</b><span>仿真速度</span></div>
+          <div><b>TAB</b><span>切换下一个航迹</span></div>
+          <div><b>H</b><span>Hook 当前航迹</span></div>
+          <div><b>K</b><span>锁定 / 解锁当前航迹</span></div>
+          <div><b>SHIFT+K</b><span>解除全部锁定</span></div>
+          <div><b>B</b><span>杂波抑制（人工判别）</span></div>
+          <div><b>J</b><span>铁穹雷达界面开 / 关</span></div>
+          <div><b>C</b><span>平台分类</span></div>
+          <div><b>I</b><span>IFF 询问</span></div>
+          <div><b>M</b><span>标注敌对</span></div>
+          <div><b>A</b><span>请示交战授权</span></div>
+          <div><b>L</b><span>选择下一台发射架</span></div>
+          <div><b>F</b><span>ENGAGE 发射</span></div>
+          <div><b>V</b><span>切换火控视图</span></div>
+          <div><b>?</b><span>本帮助</span></div>
+        </div>
+        <div class="help-note">交战规则 WEAPONS FREE：锁定目标即可直接发射，不再要求敌我识别或营部授权（误击友方 = 任务失败）。<br>杂波：开机后雷达屏上必然出现杂波，多数会自行消失；回波断续/闪烁、不响应 IFF 的接触点可用「杂波抑制」清除 —— 对真目标使用会被拒绝。<br>鼠标：点击搜索雷达航迹 = 锁定 / 解除锁定（可同时锁定 4 个目标，自中心辐射红线）；点击空白处解除全部锁定；TWS 视图中点击目标同样可锁定跟踪；点击发射架卡片选择火力单元。</div>
+      </div>
+    </div>
+
+    <div id="modal" class="overlay hidden">
+      <div class="modal-box">
+        <div class="modal-title" id="modal-title">确认</div>
+        <div class="modal-text" id="modal-text"></div>
+        <div class="modal-btns">
+          <button class="btn" id="modal-cancel">取消</button>
+          <button class="btn btn-danger" id="modal-ok">确认</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+<script src="js/defs.js?v=2.3.1"></script>
+<script src="js/levels.js?v=2.3.1"></script>
+<script src="js/options.js?v=2.3.1"></script>
+<script src="js/audio.js?v=2.3.1"></script>
+<script src="js/engine.js?v=2.3.1"></script>
+<script src="js/views.js?v=2.3.1"></script>
+<script src="js/panels.js?v=2.3.1"></script>
+<script src="js/main.js?v=2.3.1"></script>
+</body>
+</html>
