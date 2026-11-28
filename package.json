@@ -1,0 +1,10 @@
+{
+  "name": "phantom-battery",
+  "version": "2.3.1",
+  "private": true,
+  "description": "PHANTOM BATTERY · MIM-104 PATRIOT SAM SIMULATOR",
+  "scripts": {
+    "test": "node test/all-levels.js",
+    "test:sim": "node test/sim-test.js"
+  }
+}
