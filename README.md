@@ -1,8 +1,111 @@
 # PHANTOM BATTERY · MIM-104 PATRIOT SAM SIMULATOR
 
-爱国者防空系统模拟 · 第一期 ECS 操作员训练与作战模拟。纯前端 Canvas 2D + Web Audio，无外部依赖。
+A browser-based Patriot air-defense simulator — you sit in the ECS as the Tactical Control Officer and work the whole kill chain by hand. Pure Canvas 2D + Web Audio, **zero dependencies, no build step**.
 
-## 运行
+**English** · [中文](#中文)
+
+---
+
+## English
+
+### Overview
+
+PHANTOM BATTERY puts you in front of an AN/MPQ-65 search radar and an AN/MSQ-104 engagement control station. Nothing is automatic: you detect and classify tracks, interrogate IFF, declare hostile, clear the engagement, pick a launcher and a missile type, and watch a proportional-navigation missile fly out to the target.
+
+Everything runs client-side. Open `index.html` and you are in the seat.
+
+### Highlights
+
+- **Search radar PPI** — 360° bezel with 5°/30° ticks, white crosshair, battery ring, range rings, scan afterglow, track history, jam strobes and NATO-style symbols.
+- **Multi-target lock** — lock up to four tracks at once (one per fire-control channel). Lock lines radiate from the battery; each track gets an `LK1…LK4` box.
+- **Clutter that fights back** — surface/weather returns appear as soon as the radar is on, and roughly 45% of them mimic a real aircraft (identical track and velocity vector, longer lifetime). Suppress them with `B`; the system refuses to suppress a genuine target.
+- **Iron Dome layer** — online from the start with 2 Tamir interceptors, engaging anything inside 12 km. Press `J` for a dedicated amber scope in the lower-left corner; a 4-kill streak refills the magazine.
+- **TWS (track-while-scan)** — a square plan view with a cyan vertical sweep bar; whatever the bar touches lights up, and clicking a contact locks and designates it.
+- **Four fire-control views** — B-SCOPE (range/azimuth), RHI (range/height with PAC-2/PAC-3 envelopes), A-SCOPE (Doppler/amplitude with CFAR threshold), ARRAY (AESA face and beam map).
+- **Enemy AI** — missile-warning evasion (BEAM, Yo-Yo, break), anti-radiation shots that degrade your radar, low-level strike aircraft popping LGBs.
+- **Three-stage missile energy model** — boost, sustain, unpowered glide; in the glide phase the missile loses energy and can lose the seeker against a manoeuvring target.
+- **Kill-streak support** — F-16 CAP (AIM-120), Iron Dome resupply, AWACS C2 (full-area track confirmation and low-altitude fill-in).
+- **Four themes** — GREEN PHOSPHOR, AMBER CRT, ICE BLUE, TACTICAL C2 / DIGITAL. All settings persist to `localStorage`.
+
+### Run it
+
+Open `index.html` directly, or serve the folder:
+
+```bash
+python -m http.server 8000
+# then visit http://127.0.0.1:8000/
+```
+
+A playable build is attached to the [v2.3.1 release](https://github.com/bolen0808/PHANTOM-BATTERY/releases/tag/v2.3.1).
+
+### Controls
+
+| Key | Action |
+| --- | --- |
+| `Space` | Pause / resume |
+| `1 / 2 / 4` | Simulation speed |
+| `Tab` | Cycle to next track |
+| `H` | Hook current track |
+| `K` | Lock / unlock current track (up to 4) |
+| `Shift+K` | Release all locks |
+| `B` | Clutter suppression (judge the current track as clutter) |
+| `J` | Toggle the Iron Dome scope |
+| `C` | Classify platform |
+| `I` | IFF interrogation |
+| `M` | Mark hostile |
+| `A` | Request engagement authority |
+| `L` | Select next launcher |
+| `F` | ENGAGE — fire |
+| `V` | Cycle fire-control view |
+| `?` | Help |
+
+Mouse: click a PPI track to lock/unlock it, click empty space to clear all locks, click a launcher card to select the fire unit.
+
+### Missions
+
+- `T0`–`T2` — training: cold start (BIT, launchers), single intercept, identification discipline.
+- `M1`–`M6` — operations: low-level cruise-missile raid, TBM engagement, mixed strike package, jamming environment, saturation attack (final exam), pre-dawn multi-wave attack.
+- `S1` — hidden: fight with a degraded radar and an offline launcher.
+
+### Tests
+
+Offline simulation, no browser needed:
+
+```bash
+node test/all-levels.js
+```
+
+A fixed random seed makes the run reproducible: 10/10 missions pass, tutorials for T0/T1/T2 complete. Failure exits with code 1.
+
+### Project layout
+
+```
+index.html
+css/style.css
+js/defs.js        target / missile / radar / FCR / support constants
+js/levels.js      10 mission scripts and tutorials
+js/options.js     persisted settings
+js/audio.js       Web Audio synthesized sound
+js/engine.js      motion / detection / tracks / guidance / evasion / ammo / support / scoring
+js/views.js       PPI + B-SCOPE / TWS / RHI / A-SCOPE / ARRAY
+js/panels.js      DOM panels, track table, weapons, support bar, settings
+js/main.js        scene management, main loop, hotkeys
+test/             offline regression
+```
+
+### Data note
+
+All weapon performance and procedures are derived from public sources and rebalanced for gameplay. This is an entertainment and educational project; it contains no classified information.
+
+---
+
+## 中文
+
+### 概述
+
+爱国者防空系统模拟 · 第一期 ECS 操作员训练与作战模拟。你坐在 AN/MSQ-104 交战控制站里，从搜索雷达上捕获航迹开始，靠手工完成分类、敌我识别、标注敌对、请示授权、选架、选弹、发射，然后看着比例导引导弹飞出去。纯前端 Canvas 2D + Web Audio，无外部依赖，无需构建。
+
+### 运行
 
 直接用浏览器打开 `index.html`，或在目录内起任意静态服务器：
 
@@ -11,7 +114,9 @@ python -m http.server 8000
 # 打开 http://127.0.0.1:8000/
 ```
 
-## UI 2.3 · TACTICAL C2
+可直接游玩的版本见 [v2.3.1 发布页](https://github.com/bolen0808/PHANTOM-BATTERY/releases/tag/v2.3.1)。
+
+### UI 2.3 · TACTICAL C2
 
 - **四种主题**：GREEN PHOSPHOR、AMBER CRT、ICE BLUE、**TACTICAL C2 / DIGITAL**。
   - TACTICAL C2 使用黑底、白/灰线条、无光晕的扁平 C2 风格；雷达网格/量程线为细绿色，关键框与读数使用绿/黄/红强调，目标标注保留彩色（敌机红、友军蓝、未知黄、巡航橙、TBM 红）。
@@ -39,13 +144,13 @@ python -m http.server 8000
 - **交战通道**：CH1–CH4 通道分配，显示 TRACK/MIDCOURSE/TERMINAL。
 - **专业设置**（自动保存到 localStorage）：主题、km/NM、搜索量程、网格/扫描/尾迹/噪声、默认火控视图、默认弹种、PAC-3 齐射间隔、最小发射距离、ECCM 模式、音量/底噪/告警音、默认仿真速度、失焦暂停、撤离/ENGAGE 二次确认。
 
-## 节奏
+### 节奏
 
 - 首波目标出现时间大幅压缩：T0/T1/T2 首航迹约 T+27–32s，M 级别约 T+2–26s（4× 下约 1–8 秒）。
 - **波次导演**：当前波威胁清空后，下一波最多等待 `waveGap`（默认 10s）即提前进入，不再长时间空等。
 - 关卡生成距离整体前移，低空目标保留“近距才稳定发现”的特性。
 
-## 敌机 AI 与导弹
+### 敌机 AI 与导弹
 
 - **导弹告警规避**：被导弹锁定的战机/战斗轰炸机会随机执行：
   - 侧向/下高 BEAM（三九线规避）
@@ -59,7 +164,7 @@ python -m http.server 8000
   - 反辐射型弹药可命中雷达，造成 `radarMul` 下降与 `DEGRADED` 状态。
   - 敌方弹药作为独立目标被探测、跟踪、拦截；铁穹可自动拦截。
 
-## 连杀支援（武器面板 SUPPORT 条）
+### 连杀支援（武器面板 SUPPORT 条）
 
 | 连杀 | 支援 | 效果 |
 | --- | --- | --- |
@@ -69,7 +174,13 @@ python -m http.server 8000
 
 支援由玩家在武器面板手动呼叫；支援击杀不计入连杀，避免自循环。
 
-## 快捷键
+### 关卡
+
+- `T0`–`T2` 训练营：冷启动（BIT、发射架）、单机拦截、识别纪律。
+- `M1`–`M6` 作战：低空巡航弹突防、TBM 交战、混合空袭、电磁迷雾、饱和攻击（期末考核）、黎明前夜。
+- `S1` 隐藏关：带伤作战（雷达降级 + 发射架离线）。
+
+### 快捷键
 
 | 键 | 功能 |
 | --- | --- |
@@ -90,7 +201,7 @@ python -m http.server 8000
 | `V` | 切换火控视图 |
 | `?` | 快捷键帮助 |
 
-## 测试
+### 测试
 
 需要 Node.js（`test/` 目录为离线仿真，不依赖浏览器）：
 
@@ -100,7 +211,7 @@ node test/all-levels.js
 
 固定随机种子后为 10/10 关通过；T0/T1/T2 教程完成。测试失败会以退出码 1 结束。
 
-## 目录
+### 目录
 
 ```
 index.html
@@ -110,12 +221,12 @@ js/levels.js     10 关想定与教程脚本
 js/options.js    设置持久化
 js/audio.js      Web Audio 合成音效
 js/engine.js     运动/探测/航迹/导引/规避/弹药/支援/评分
-js/views.js      PPI + B-SCOPE/RHI/A-SCOPE/ARRAY
+js/views.js      PPI + B-SCOPE/TWS/RHI/A-SCOPE/ARRAY
 js/panels.js     DOM 面板/航迹表/武器/支援条/设置
 js/main.js       场景/主循环/快捷键
 test/            离线回归
 ```
 
-## 数据说明
+### 数据说明
 
 所有武器性能与作战流程均取自公开资料并做游戏化平衡，仅供娱乐与科普，不含任何涉密信息。
