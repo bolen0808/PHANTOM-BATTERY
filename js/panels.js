@@ -312,7 +312,7 @@ window.PB_PANELS = (function () {
     let flags = "";
     if (locked) flags += '<span class="flag f-red">LOCKED</span>';
     if (tr.hostile) flags += '<span class="flag f-red">HOSTILE</span>';
-    if (tr.authorized) flags += '<span class="flag f-green">AUTH</span>';
+    if (tr.authorized) flags += '<span class="flag f-grn">AUTH</span>';
     if (tr.engaging) flags += '<span class="flag f-amb">ENGAGING</span>';
     if (tr.evading) flags += '<span class="flag f-amb">EVADING</span>';
     if (tr.jammed) flags += '<span class="flag f-ylw">JAMMED</span>';
